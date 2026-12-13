@@ -1,6 +1,18 @@
 {
+  "agent": {
+    "dock": "left",
+    "flexible": true,
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "cli_default_open_behavior": "existing_window",
   "minimap": {
-    "show": "always"
+    "show": "never"
+  },
+  "languages": {
+      "Rust": {
+          "languages_servers": ["!rust-analyzer", "..."]
+      }
   },
   "project_panel": {
     "dock": "right",
@@ -14,15 +26,53 @@
   },
   "diagnostics_max_severity": "off",
   "diagnostics": {
+    "button": false,
     "include_warnings": true,
     "lsp_pull_diagnostics": {
       "enabled": true
     }
   },
+  "lsp": {
+    "discord_presence": {
+      "initialization_options": {
+        "state": "Working on {filename}",
+        "details": "In folder {workspace}",
+        "large_image": "{base_icons_url}/{language:lo}.png",
+        "large_text": "{language:u}",
+        "small_image": "{base_icons_url}/zed.png",
+        "small_text": "Zed",
+
+        "idle": {
+          "timeout": 86400,
+          "action": "change_activity",
+          "state": "Doing anything but coding, maybe making a coffee",
+          "details": "Dans Zed"
+        },
+
+        "languages": {
+          "rust": {
+            "details": "Loving Rust like everyday"
+          },
+          "python": {
+            "details": "Simply doing python, slow but it does the job"
+          }
+        },
+
+        "git_integration": true
+      }
+    }
+  },
   "buffer_font_weight": 500.0,
   "font_weight": 600,
-  "buffer_font_family": "Iosevka Nerd Font",
+  "buffer_font_family": "JetBrains Mono Nerd Font",
   "agent_servers": {
+    "claude-acp": {
+      "default_config_options": {
+        "mode": "default",
+        "model": "opus"
+      },
+      "type": "registry"
+    },
     "codex-acp": {
       "type": "registry"
     }
@@ -30,8 +80,8 @@
   "vim_mode": true,
   "base_keymap": "VSCode",
   "icon_theme": {
-    "mode": "dark",
-    "light": "JetBrains Icons Dark",
+    "mode": "light",
+    "light": "Zed (Default)",
     "dark": "Zed (Default)"
   },
   "ui_font_size": 14,
@@ -39,7 +89,7 @@
   "theme": {
     "mode": "dark",
     "light": "Islands Light",
-    "dark": "Islands Dark"
+    "dark": "Dkdwn Warm"
   },
   "auto_install_extensions": {
     "nix": true

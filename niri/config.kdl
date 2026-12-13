@@ -155,7 +155,7 @@ binds {
     Mod+D hotkey-overlay-title="Launcher" { spawn-sh "qs ipc call launcher toggle"; }
     Mod+N hotkey-overlay-title="Control center" { spawn-sh "qs ipc call controlcenter toggle"; }
     Mod+Shift+N hotkey-overlay-title="Do not disturb" { spawn-sh "qs ipc call notifications dnd"; }
-    Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "hyprlock"; }
+    Super+Alt+L hotkey-overlay-title="Lock the screen" { spawn "swaylock"; }
 
     // Volume and brightness go through quickshell so the OSD shows up
     XF86AudioRaiseVolume  allow-when-locked=true { spawn-sh "qs ipc call volume up"; }
