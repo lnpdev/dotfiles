@@ -81,5 +81,7 @@ copy_file "tmux"      "$HOME/.tmux.conf"
 copy_file "xinitrc"   "$HOME/.xinitrc"
 copy_file "zed"       "$CONFIG_HOME/zed/settings.json"
 copy_file "zsh"       "$HOME/.zshrc"
+copy_file "starship"  "$CONFIG_HOME/starship.toml"
+
 
 INFO "Update finished"

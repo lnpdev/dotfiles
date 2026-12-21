@@ -19,12 +19,30 @@ set $ws8 8
 set $ws9 9
 set $ws10 10
 
+### Palette (dkdwn warm)
+
+set $base   #17130f
+set $mantle #1e1712
+set $border #2f241b
+set $select #33241a
+set $text   #d2c1aa
+set $bright #f1e7d8
+set $muted  #a8967f
+set $ember  #e3a06e
+set $clay   #e9866a
+
 ### Appearance
 
 font pango:Iosevka Nerd Font 8
 
 default_border none
 default_floating_border none
+
+# class                 border  background text    indicator child_border
+client.focused          $ember  $select    $bright $ember    $ember
+client.focused_inactive $border $mantle    $text   $border   $border
+client.unfocused        $border $mantle    $muted  $border   $border
+client.urgent           $clay   $clay      $base   $clay     $clay
 
 ### Output
 
@@ -45,10 +63,10 @@ input type:touchpad {
 ### Idle
 
 exec swayidle -w \
-    timeout 300 'swaylock -f -c 000000' \
+    timeout 300 'swaylock -f -c 17130f' \
     timeout 600 'swaymsg "output * power off"' \
     resume 'swaymsg "output * power on"' \
-    before-sleep 'swaylock -f -c 000000'
+    before-sleep 'swaylock -f -c 17130f'
 
 ### Window management
 
@@ -58,7 +76,7 @@ bindsym $mod+Return exec $term
 bindsym $mod+q kill
 bindsym $mod+space exec $menu
 bindcode Mod4+Shift+201 exec lm-studio 
-bindsym $mod+l exec swaylock -f -c 000000
+bindsym $mod+l exec swaylock -f -c 17130f
 # bindsym $mod+c exec qs ipc call controlcenter toggle
 
 ### Focus
@@ -186,11 +204,17 @@ bar {
     separator_symbol " • "
 
     colors {
-        statusline #ffffff
-        background #323232
-        inactive_workspace #32323200 #32323200 #5c5c5c
+        statusline $text
+        background $mantle
+        separator  $muted
+
+        # class            border  background text
+        focused_workspace  $ember  $ember     $base
+        active_workspace   $border $select    $bright
+        inactive_workspace $mantle $mantle    $muted
+        urgent_workspace   $clay   $clay      $base
+        binding_mode       $ember  $select    $ember
     }
 }
 
 include /etc/sway/config.d/*
-
