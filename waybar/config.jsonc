@@ -1,31 +1,91 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 36,
-  "margin-top": 8,
-  "exclusive": false,
-  "passthrough": false,
+  "height": 28,
   "spacing": 0,
 
-  "modules-left": [],
-  "modules-center": [
-    "dwl/tags",
+  "modules-left": [
+    "custom/logo",
+    "hyprland/window",
+    "custom/file",
+    "custom/edit",
+    "custom/view",
+    "custom/go",
+    "custom/window",
+    "custom/help"
+  ],
+  "modules-right": [
+    "tray",
+    "battery",
+    "bluetooth",
+    "network",
+    "wireplumber",
+    "custom/search",
+    "custom/control",
     "clock"
   ],
-  "modules-right": [],
 
-  "dwl/tags": {
-    "num-tags": 9,
-    "tag-labels": [
-      "1", "2", "3", "4", "5",
-      "6", "7", "8", "9"
-    ],
-    "disable-click": false
+  "custom/logo": { "format": "\uf17c", "tooltip": false, "on-click": "rofi -show drun" },
+
+  "hyprland/window": {
+    "format": "{class}",
+    "rewrite": {
+      "": "Bureau",
+      "kitty": "Kitty",
+      "com.mitchellh.ghostty": "Ghostty",
+      "firefox": "Firefox",
+      "dev.zed.Zed": "Zed",
+      "org.gnome.Nautilus": "Fichiers"
+    }
   },
 
+  // Menus décoratifs : Waybar ne sait pas lire le menu global des applis
+  "custom/file":   { "format": "Fichier",     "tooltip": false },
+  "custom/edit":   { "format": "Édition",     "tooltip": false },
+  "custom/view":   { "format": "Présentation", "tooltip": false },
+  "custom/go":     { "format": "Aller",       "tooltip": false },
+  "custom/window": { "format": "Fenêtre",     "tooltip": false },
+  "custom/help":   { "format": "Aide",        "tooltip": false },
+
+  "tray": { "icon-size": 15, "spacing": 10 },
+
+  "battery": {
+    "states": { "warning": 20, "critical": 10 },
+    "format": "{capacity} %  {icon}",
+    "format-charging": "{capacity} %  \uf0e7 {icon}",
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+  },
+
+  "bluetooth": {
+    "format": "\uf294",
+    "format-disabled": "",
+    "format-off": "",
+    "tooltip-format": "{status}",
+    "on-click": "blueman-manager"
+  },
+
+  "network": {
+    "format-wifi": "\uf1eb",
+    "format-ethernet": "\uf0e8",
+    "format-disconnected": "\uf127",
+    "tooltip-format-wifi": "{essid} ({signalStrength} %)",
+    "on-click": "nm-connection-editor"
+  },
+
+  "wireplumber": {
+    "format": "{icon}",
+    "format-muted": "\uf026",
+    "format-icons": ["\uf026", "\uf027", "\uf028"],
+    "tooltip-format": "{volume} %",
+    "on-click": "pavucontrol"
+  },
+
+  "custom/search":  { "format": "\uf002", "tooltip": false, "on-click": "rofi -show drun" },
+  "custom/control": { "format": "\uf1de", "tooltip": false, "on-click": "swaync-client -t -sw" },
+
   "clock": {
-    "format": "{:%H:%M}",
-    "tooltip-format": "{:%A %d %B %Y}",
-    "interval": 30
+    "locale": "fr_FR.UTF-8",
+    "format": "{:L%a %e %b  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
   }
 }
