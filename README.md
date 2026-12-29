@@ -11,3 +11,11 @@ In this repo you can find my [wallpapers](./walls/) too, here's some:
 
 ![wallpapers](./walls/cerf.jpg) 
 ![wallpapers](./walls/kurwa.jpg) 
+
+### Credits
+
+I want to credit some person that changed the way these dotfiles are and help my workflow daily:
+
+- [@typecraft](https://github.com/typecraft-dev)
+- [@craftzdog](https://github.com/craftzdog)
+- [@tosding](https://github.com/rexim) 
