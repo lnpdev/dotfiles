@@ -18,13 +18,12 @@ Row {
         : Array.from(I3.workspaces.values).sort((a, b) => a.num - b.num)
 
     function activate(ws) {
+        // Works with both the Lua and the old Hyprland config
         if (isHyprland)
-            Hyprland.dispatch(ws.id > 0 ? `workspace ${ws.id}` : `workspace name:${ws.name}`);
+            ws.activate();
         else
             I3.dispatch(`workspace "${ws.name}"`);
     }
-
-    spacing: 2
 
     Repeater {
         model: root.workspaces.filter(w => !root.screenName || w.monitor?.name === root.screenName)
@@ -35,17 +34,10 @@ Row {
             required property var modelData
             readonly property bool focused: modelData.focused
 
-            width: Math.max(focused ? 28 : 20, label.implicitWidth + 12)
-            height: 20
-            radius: 5
+            width: Math.max(22, label.implicitWidth + 12)
+            height: root.height
             color: focused ? Theme.accent : (mouse.containsMouse ? Theme.surface2 : "transparent")
 
-            Behavior on width {
-                NumberAnimation {
-                    duration: Theme.anim
-                    easing.type: Easing.OutCubic
-                }
-            }
             Behavior on color {
                 ColorAnimation {
                     duration: Theme.animFast

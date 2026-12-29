@@ -25,11 +25,14 @@ Singleton {
     readonly property int fontSize: 13
     readonly property int fontLarge: 15
 
-    readonly property int radius: 12
-    readonly property int radiusSm: 8
+    // Square corners and 2px borders, same as the windows
+    readonly property int radius: 0
+    readonly property int radiusSm: 0
+    readonly property int borderWidth: 2
     readonly property int gap: 8
 
-    readonly property int barHeight: 26
+    readonly property int barHeight: 22
+    readonly property int rowHeight: 28
 
     readonly property int animFast: 120
     readonly property int anim: 200

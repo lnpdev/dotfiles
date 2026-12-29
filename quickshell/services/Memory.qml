@@ -15,7 +15,9 @@ Singleton {
         return (kib / 1048576).toFixed(1);
     }
 
-    readonly property string label: total > 0 ? `${gib(used)}/${gib(total)}G` : ""
+    readonly property real ratio: total > 0 ? used / total : 0
+    readonly property bool high: ratio > 0.85
+    readonly property string label:total > 0 ? `${gib(used)}/${gib(total)}G` : ""
 
     FileView {
         id: meminfo

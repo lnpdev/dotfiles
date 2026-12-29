@@ -10,9 +10,12 @@ PanelWindow {
 
     required property var modelData
 
+    readonly property var activeWindow: ToplevelManager.activeToplevel
+
     screen: modelData
+    visible: Panels.barVisible
     anchors {
-        bottom: true
+        top: true
         left: true
         right: true
     }
@@ -22,53 +25,53 @@ PanelWindow {
     WlrLayershell.namespace: "qs-bar"
 
     Item {
-        id: body
-
         anchors.fill: parent
 
-        // Top edge line
+        // Bottom edge line
         Rectangle {
+            anchors.bottom: parent.bottom
             width: parent.width
             height: 1
             color: Theme.border
         }
 
-        Row {
+        Workspaces {
+            id: workspaces
             anchors.left: parent.left
-            anchors.leftMargin: 2
+            height: parent.height - 1
+            screenName: bar.modelData.name
+        }
+
+        // App, then window title
+        Label {
+            id: app
+            anchors.left: workspaces.right
+            anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
+            // "org.kde.dolphin" reads better as "dolphin"
+            text: (bar.activeWindow?.appId ?? "").split(".").pop().toLowerCase()
+            textFormat: Text.PlainText
+        }
 
-            IconButton {
-                anchors.verticalCenter: parent.verticalCenter
-                icon: Icons.apps
-                iconColor: Panels.launcherOpen ? Theme.accent : Theme.textMuted
-                size: 22
-                radius: 5
-                onClicked: Panels.toggleLauncher(bar.modelData.name)
-            }
-
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 1
-                height: 14
-                color: Theme.border
-            }
-
-            Workspaces {
-                anchors.verticalCenter: parent.verticalCenter
-                screenName: bar.modelData.name
-            }
+        Label {
+            anchors.left: app.right
+            anchors.leftMargin: 10
+            anchors.right: clock.left
+            anchors.rightMargin: 24
+            anchors.verticalCenter: parent.verticalCenter
+            text: bar.activeWindow?.title ?? ""
+            textFormat: Text.PlainText
+            color: Theme.textMuted
         }
 
         Clock {
+            id: clock
             anchors.centerIn: parent
         }
 
         StatusArea {
             anchors.right: parent.right
-            anchors.rightMargin: 2
-            anchors.verticalCenter: parent.verticalCenter
+            height: parent.height - 1
             screenName: bar.modelData.name
         }
     }

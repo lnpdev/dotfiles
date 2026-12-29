@@ -8,40 +8,20 @@ import qs.components
 Rectangle {
     id: root
 
-    property string icon
     property string label
     property var command: []
     property bool confirm: false
     property bool armed: false
 
-    implicitHeight: 56
-    radius: Theme.radiusSm
-    color: armed ? Theme.danger : (mouse.containsMouse ? Theme.surface2 : Theme.surface)
-    border.color: armed ? Theme.danger : Theme.border
+    implicitWidth: text.implicitWidth + 16
+    implicitHeight: 32
+    color: armed ? Theme.danger : (mouse.containsMouse ? Theme.surface2 : "transparent")
 
-    Behavior on color {
-        ColorAnimation {
-            duration: Theme.animFast
-        }
-    }
-
-    Column {
+    Label {
+        id: text
         anchors.centerIn: parent
-        spacing: 4
-
-        Glyph {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.icon
-            size: 17
-            color: root.armed ? Theme.bg : Theme.text
-        }
-
-        Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.armed ? "Sure?" : root.label
-            font.pixelSize: Theme.fontSmall
-            color: root.armed ? Theme.bg : Theme.textMuted
-        }
+        text: root.armed ? "Sure?" : root.label
+        color: root.armed ? Theme.bg : (mouse.containsMouse ? Theme.text : Theme.textMuted)
     }
 
     Timer {

@@ -8,7 +8,38 @@ Scope {
         target: "launcher"
 
         function toggle(): void {
-            Panels.toggleLauncher("");
+            Panels.toggleLauncher("", "");
+        }
+        function windows(): void {
+            Panels.toggleLauncher("", ";");
+        }
+    }
+
+    IpcHandler {
+        target: "clipboard"
+
+        function toggle(): void {
+            Panels.toggleLauncher("", ":");
+        }
+    }
+
+    IpcHandler {
+        target: "menu"
+
+        function toggle(): void {
+            Panels.toggleMenu("", "");
+        }
+        // Pages: Network, Sound output, Capture, Wallpaper, Session
+        function open(page: string): void {
+            Panels.toggleMenu("", page);
+        }
+    }
+
+    IpcHandler {
+        target: "bar"
+
+        function toggle(): void {
+            Panels.barVisible = !Panels.barVisible;
         }
     }
 
@@ -16,7 +47,7 @@ Scope {
         target: "controlcenter"
 
         function toggle(): void {
-            Panels.toggleControlCenter("");
+            Panels.toggleControlCenter("", false);
         }
     }
 
@@ -25,13 +56,25 @@ Scope {
 
         // History lives in the control center
         function toggle(): void {
-            Panels.toggleControlCenter("");
+            Panels.toggleControlCenter("", true);
         }
         function dnd(): void {
             Notifications.toggleDnd();
         }
         function clear(): void {
             Notifications.clear();
+        }
+    }
+
+    // For keys that change the value themselves (pactl, brightnessctl)
+    IpcHandler {
+        target: "osd"
+
+        function volume(): void {
+            Audio.osdRequested();
+        }
+        function brightness(): void {
+            Brightness.refresh(true);
         }
     }
 
@@ -58,7 +101,6 @@ Scope {
         function down(): void {
             Brightness.step(-0.05);
         }
-        // For external tools that changed brightness themselves
         function refresh(): void {
             Brightness.refresh(true);
         }

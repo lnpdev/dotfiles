@@ -3,6 +3,7 @@ import qs.services
 import qs.bar
 import qs.controlcenter
 import qs.launcher
+import qs.menu
 import qs.osd
 import qs.notifications
 
@@ -22,6 +23,11 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         Launcher {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Menu {}
     }
 
     Osd {}

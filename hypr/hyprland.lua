@@ -25,9 +25,6 @@ hl.monitor({
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("pipewire")
-    hl.exec_cmd("pipewire-pulse")
-    hl.exec_cmd("wireplumber")
     hl.exec_cmd("quickshell")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("awww-daemon")
@@ -52,14 +49,14 @@ hl.config({
         groupbar = {
             enabled = true,
             render_titles = true,
-            height = 14,
-            font_size = 9,
+            height = 20,
+            font_size = 10,
             -- Solid filled tabs instead of a thin line over a transparent bar
             gradients = true,
             gradient_rounding = 0,
             indicator_height = 0,
-            -- gaps_in = 2,
-            -- gaps_out = 2,
+            gaps_in = 4,
+            gaps_out = 4,
             col = {
                 active = cream,
                 inactive = espresso,
@@ -73,8 +70,8 @@ hl.config({
         },
     },
     general = {
-        gaps_in = 0,
-        gaps_out = 0,
+        gaps_in = 4,
+        gaps_out = 10,
         border_size = 2,
         col = {
             active_border = warm_border,
@@ -83,22 +80,28 @@ hl.config({
     },
     decoration = {
         rounding = 0,
-        -- active_opacity = 0.90,
-        -- inactive_opacity = 0.85,
         dim_inactive = false,
-        shadow = { enabled = false },
+        shadow = {
+            enabled = true,
+            range = 10,
+            render_power = 3,
+            offset = { 0, 2 },
+            color = "rgba(14100e50)",
+            color_inactive = "rgba(14100e30)",
+        },
         blur = {
-            enabled = false,
-            size = 6,
+            enabled = true,
+            variant = 0, -- classic blur, no glass reflections
+            size = 7,
             passes = 3,
-            noise = 0.006,
-            brightness = 2,
+            noise = 0.01,
+            brightness = 0.9,
             contrast = 1,
-            vibrancy = 0.25,
-            vibrancy_darkness = 0.6,
+            vibrancy = 0.1,
+            vibrancy_darkness = 0,
             new_optimizations = true,
-            popups = true,
-            special = true,
+            popups = false,
+            special = false,
         },
     },
     binds = {
@@ -127,7 +130,7 @@ hl.animation({ leaf = "windows", enabled = true, speed = 4, bezier = "easeOutQui
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "popin" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "easeInOutCubic", style = "popin 80%" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "easeOutQuint" })
-hl.animation({ leaf = "fade", enabled = false })
+hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "easeOutQuint" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slidevert" })
 -- Tabbed mode, i3/sway style: SUPER+T puts every tiled window of the
@@ -167,7 +170,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("qs ipc call menu open Wallpaper"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
@@ -181,8 +184,8 @@ hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("noctalia msg settings-toggle"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + ALT + space", hl.dsp.exec_cmd("~/.config/rofi/mainmenu.sh"))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("foot nmtui"))
+hl.bind(mainMod .. " + ALT + space", hl.dsp.exec_cmd("qs ipc call menu toggle"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call menu open Network"))
 
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
     hl.bind(mainMod .. " + " .. direction, hl.dsp.focus({ direction = direction }))
@@ -214,4 +217,12 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%- && qs ip
 hl.window_rule({ match = { class = "org.gnome.Nautilus" }, float = true, size = "1000 650" })
 hl.window_rule({ match = { class = "imv" }, float = true, size = "1000 650" })
 hl.window_rule({ match = { class = "firefox" }, opacity = "1.0 override 1.0 override" })
+-- Blur is for the terminal only
+hl.window_rule({ match = { class = "negative:^(kitty)$" }, no_blur = true })
+
+-- No gaps or borders when a window (or a tab group) is alone on its workspace
+hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
+hl.window_rule({ match = { float = false, workspace = "w[tv1]" }, border_size = 0 })
+hl.window_rule({ match = { float = false, workspace = "f[1]" }, border_size = 0 })
 

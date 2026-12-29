@@ -37,6 +37,7 @@ Rectangle {
     radius: Theme.radiusSm
     color: popup ? Theme.bg : (mouse.containsMouse ? Theme.surface2 : Theme.surface)
     border.color: critical ? Theme.danger : (popup ? Theme.borderStrong : Theme.border)
+    border.width: popup ? Theme.borderWidth : 1
 
     Behavior on color {
         ColorAnimation {
@@ -72,7 +73,6 @@ Rectangle {
             visible: img.status === Image.Ready
             width: visible ? 36 : 0
             height: 36
-            radius: 6
             color: Theme.surface2
             clip: true
 
@@ -119,7 +119,6 @@ Rectangle {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     size: 18
-                    radius: 4
                     icon: Icons.close
                     iconColor: Theme.textMuted
                     opacity: root.hovered ? 1 : 0.5
@@ -167,7 +166,6 @@ Rectangle {
 
                         implicitWidth: actionLabel.implicitWidth + 18
                         implicitHeight: 24
-                        radius: 5
                         color: actionMouse.containsMouse ? Theme.borderStrong : Theme.surface2
 
                         Label {

@@ -6,23 +6,23 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Notification popups, stacked above the bar on the right, newest at the bottom.
+// Notification popups, stacked under the bar on the right, newest on top.
 // No screen set: the compositor puts it on the focused output.
 PanelWindow {
     id: win
 
-    readonly property var shown: Notifications.popups.slice(-4)
+    readonly property var shown: Notifications.popups.slice(-4).reverse()
 
     visible: shown.length > 0 && !Panels.controlCenterOpen
     anchors {
-        bottom: true
+        top: true
         right: true
     }
     margins {
-        bottom: Theme.barHeight + Theme.gap
+        top: Panels.topInset
         right: Theme.gap
     }
-    implicitWidth: 360
+    implicitWidth: 340
     implicitHeight: Math.max(1, stack.implicitHeight)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"

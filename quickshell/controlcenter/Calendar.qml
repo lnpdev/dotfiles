@@ -91,7 +91,6 @@ ColumnLayout {
                     anchors.centerIn: parent
                     width: 28
                     height: 24
-                    radius: 6
                     color: day.today ? Theme.accent : "transparent"
                 }
 

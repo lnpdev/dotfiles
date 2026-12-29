@@ -5,7 +5,7 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Small pill above the bar for volume, brightness and do not disturb changes
+// Small box under the clock for volume, brightness and do not disturb changes
 Scope {
     id: root
 
@@ -15,10 +15,12 @@ Scope {
 
     readonly property bool isDnd: kind === "dnd"
     readonly property real value: kind === "volume" ? (Audio.muted ? 0 : Audio.volume) : Brightness.value
-    readonly property string icon: {
+    readonly property string label: {
         if (isDnd)
-            return Notifications.dnd ? Icons.bellOff : Icons.bell;
-        return kind === "volume" ? Icons.volume(Audio.volume, Audio.muted) : Icons.brightness;
+            return Notifications.dnd ? "Do not disturb on" : "Do not disturb off";
+        if (kind === "brightness")
+            return "light";
+        return Audio.muted ? "muted" : "vol";
     }
 
     function show(k) {
@@ -50,6 +52,9 @@ Scope {
         function onMutedChanged() {
             root.show("volume");
         }
+        function onOsdRequested() {
+            root.show("volume");
+        }
     }
 
     Connections {
@@ -75,11 +80,11 @@ Scope {
             required property var modelData
 
             screen: modelData
-            visible: root.shown || pill.opacity > 0
-            anchors.bottom: true
-            margins.bottom: Theme.barHeight + Theme.gap
-            implicitWidth: pill.width
-            implicitHeight: pill.height
+            visible: root.shown || box.opacity > 0
+            anchors.top: true
+            margins.top: Panels.topInset
+            implicitWidth: box.width
+            implicitHeight: box.height
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.namespace: "qs-osd"
@@ -89,60 +94,44 @@ Scope {
             mask: Region {}
 
             Rectangle {
-                id: pill
+                id: box
 
-                width: 220
-                height: 40
-                radius: Theme.radius
+                width: 240
+                height: 36
                 color: Theme.bg
-                border.color: Theme.border
+                border.color: Theme.borderStrong
+                border.width: Theme.borderWidth
 
                 opacity: root.shown ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: Theme.anim
+                        duration: Theme.animFast
                         easing.type: Easing.OutCubic
                     }
                 }
 
-                Glyph {
-                    id: osdIcon
+                Label {
+                    id: name
                     anchors.left: parent.left
                     anchors.leftMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.icon
-                    color: Theme.accent
-                    size: 17
-                }
-
-                Label {
-                    visible: root.isDnd
-                    anchors.left: osdIcon.right
-                    anchors.leftMargin: 12
-                    anchors.right: parent.right
-                    anchors.rightMargin: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Notifications.dnd ? "Do not disturb on" : "Do not disturb off"
-                    font.pixelSize: 12
+                    text: root.label
                     color: Theme.textMuted
                 }
 
                 Rectangle {
-                    id: track
                     visible: !root.isDnd
-                    anchors.left: osdIcon.right
+                    anchors.left: name.right
                     anchors.leftMargin: 12
                     anchors.right: percent.left
-                    anchors.rightMargin: 12
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    height: 6
-                    radius: 3
-                    color: Theme.surface2
+                    height: 4
+                    color: Theme.borderStrong
 
                     Rectangle {
                         height: parent.height
                         width: parent.width * Math.max(0, Math.min(1, root.value))
-                        radius: 3
                         color: Theme.accent
 
                         Behavior on width {
@@ -160,11 +149,9 @@ Scope {
                     anchors.right: parent.right
                     anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 24
+                    width: 28
                     horizontalAlignment: Text.AlignRight
                     text: Math.round(root.value * 100)
-                    font.pixelSize: 12
-                    color: Theme.textMuted
                 }
             }
         }

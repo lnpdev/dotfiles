@@ -1,29 +1,78 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
 
-PanelWindow {
+// Apps by default. The first character switches mode:
+//   ;  open windows
+//   :  clipboard history
+//   =  math
+Overlay {
     id: win
 
-    required property var modelData
-    readonly property bool open: Panels.launcherOpen && Panels.isScreen(modelData)
-    readonly property int rowHeight: 42
     readonly property int maxRows: 7
+    property int sel: 0
+
+    readonly property string mode: ";:=".includes(input.text[0] ?? " ") ? input.text[0] : ""
+    readonly property string query: (mode ? input.text.slice(1) : input.text).trim().toLowerCase()
 
     readonly property var apps: Array.from(DesktopEntries.applications.values).filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
+    // Read here so that the clipboard watcher starts with the shell
+    readonly property var clips: Clipboard.entries
 
+    // Each result: title, hint, run()
     readonly property var results: {
-        const q = input.text.trim().toLowerCase();
-        if (!q)
-            return apps;
-        return apps.map(e => ({
+        switch (mode) {
+        case ";":
+            return windowResults();
+        case ":":
+            return clips.filter(t => t.toLowerCase().includes(query)).map(t => ({
+                        title: t.slice(0, 300).replace(/\s+/g, " ").trim(),
+                        hint: "",
+                        run: () => Clipboard.copy(t)
+                    }));
+        case "=":
+            {
+                const value = calc(query);
+                return value === null ? [] : [
+                    {
+                        title: value,
+                        hint: "Enter to copy",
+                        run: () => Clipboard.copy(value)
+                    }
+                ];
+            }
+        }
+        return appResults();
+    }
+
+    function appResults() {
+        const found = !query ? apps : apps.map(e => ({
                     entry: e,
-                    score: score(e, q)
+                    score: score(e, query)
                 })).filter(r => r.score > 0).sort((a, b) => b.score - a.score).map(r => r.entry);
+        return found.map(e => ({
+                    title: e.name,
+                    hint: e.genericName ?? "",
+                    run: () => e.execute()
+                }));
+    }
+
+    function windowResults() {
+        if (!Panels.isHyprland)
+            return [];
+        return Array.from(Hyprland.toplevels.values).map(w => {
+            const app = (w.wayland?.appId ?? "").split(".").pop();
+            const space = w.workspace?.name ?? "";
+            return {
+                title: w.title || app,
+                hint: app + ", " + (space.startsWith("special:") ? "scratchpad" : space),
+                run: () => w.wayland?.activate()
+            };
+        }).filter(w => (w.title + " " + w.hint).toLowerCase().includes(query));
     }
 
     // Prefix > substring > generic name / keywords > fuzzy subsequence
@@ -34,7 +83,7 @@ PanelWindow {
         const idx = name.indexOf(q);
         if (idx >= 0)
             return 80 - idx;
-        const extra = ((entry.genericName ?? "") + " " + (entry.keywords ?? []).join(" ")).toLowerCase();
+        const extra = ((entry.genericName ?? "") + " " + Array.from(entry.keywords ?? []).join(" ")).toLowerCase();
         if (extra.includes(q))
             return 50;
         let j = 0, last = -1, gaps = 0;
@@ -49,97 +98,118 @@ PanelWindow {
         return j === q.length ? Math.max(1, 30 - gaps) : 0;
     }
 
-    function launch(index) {
-        const entry = results[index];
-        if (!entry)
-            return;
-        Panels.closeAll();
-        entry.execute();
+    // + - * / % ^ and parentheses, with a comma or a dot for decimals.
+    // Returns null while the expression is not complete.
+    function calc(source) {
+        const s = source.replace(/,/g, ".").replace(/\s+/g, "");
+        let i = 0;
+
+        function sum() {
+            let v = product();
+            while (s[i] === "+" || s[i] === "-")
+                v = s[i++] === "+" ? v + product() : v - product();
+            return v;
+        }
+        function product() {
+            let v = unary();
+            while (s[i] === "*" || s[i] === "/" || s[i] === "%") {
+                const op = s[i++];
+                const r = unary();
+                v = op === "*" ? v * r : (op === "/" ? v / r : v % r);
+            }
+            return v;
+        }
+        function unary() {
+            if (s[i] === "-") {
+                i++;
+                return -unary();
+            }
+            return power();
+        }
+        function power() {
+            const base = atom();
+            if (s[i] !== "^")
+                return base;
+            i++;
+            return Math.pow(base, unary());
+        }
+        function atom() {
+            if (s[i] === "(") {
+                i++;
+                const v = sum();
+                if (s[i] !== ")")
+                    throw new Error("missing )");
+                i++;
+                return v;
+            }
+            const number = /^\d*\.?\d+/.exec(s.slice(i));
+            if (!number)
+                throw new Error("expected a number");
+            i += number[0].length;
+            return parseFloat(number[0]);
+        }
+
+        try {
+            const v = sum();
+            return i === s.length && Number.isFinite(v) ? String(parseFloat(v.toPrecision(12))) : null;
+        } catch (e) {
+            return null;
+        }
     }
 
-    screen: modelData
-    visible: open || panel.opacity > 0
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
+    function move(d) {
+        const n = results.length;
+        if (n > 0)
+            sel = (sel + d + n) % n;
+        list.positionViewAtIndex(sel, ListView.Contain);
     }
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
+
+    function launch(index) {
+        const result = results[index];
+        if (!result)
+            return;
+        Panels.closeAll();
+        result.run();
+    }
+
+    open: Panels.launcherOpen && Panels.isScreen(modelData)
+    panelWidth: Math.min(560, width - Theme.gap * 4)
     WlrLayershell.namespace: "qs-launcher"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     onOpenChanged: {
         if (open) {
-            input.text = "";
-            list.currentIndex = 0;
+            if (Panels.isHyprland)
+                Hyprland.refreshToplevels();
+            input.text = Panels.launcherPrefix;
+            sel = 0;
             list.positionViewAtBeginning();
             input.forceActiveFocus();
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: Panels.closeAll()
-    }
-
-    Rectangle {
-        id: panel
-
-        width: Math.min(520, win.width - Theme.gap * 4)
-        height: searchRow.height + 1 + listArea.height
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.barHeight + Theme.gap
-        radius: Theme.radius
-        color: Theme.bg
-        border.color: Theme.border
-        clip: true
-
-        opacity: win.open ? 1 : 0
-        transform: Translate {
-            y: win.open ? 0 : 10
-            Behavior on y {
-                NumberAnimation {
-                    duration: Theme.anim
-                    easing.type: Easing.OutCubic
-                }
-            }
-        }
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.anim
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-        }
+    Column {
+        width: parent.width
 
         Item {
-            id: searchRow
             width: parent.width
-            height: 50
+            height: 40
 
-            Glyph {
-                id: searchIcon
+            Label {
+                id: prompt
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
-                text: Icons.search
+                text: ">"
+                font.pixelSize: Theme.fontLarge
                 color: Theme.accent
-                size: 17
             }
 
             TextInput {
                 id: input
 
-                anchors.left: searchIcon.right
-                anchors.leftMargin: 12
-                anchors.right: count.left
+                anchors.left: prompt.right
+                anchors.leftMargin: 10
+                anchors.right: parent.right
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.text
@@ -149,7 +219,10 @@ PanelWindow {
                 font.pixelSize: Theme.fontLarge
                 clip: true
 
-                onTextChanged: list.currentIndex = 0
+                onTextChanged: {
+                    win.sel = 0;
+                    list.positionViewAtBeginning();
+                }
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
@@ -163,18 +236,15 @@ PanelWindow {
                     switch (event.key) {
                     case Qt.Key_Down:
                     case Qt.Key_Tab:
-                        list.incrementCurrentIndex();
+                        win.move(1);
                         break;
                     case Qt.Key_Up:
                     case Qt.Key_Backtab:
-                        list.decrementCurrentIndex();
+                        win.move(-1);
                         break;
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
-                        win.launch(list.currentIndex);
-                        break;
-                    case Qt.Key_Escape:
-                        Panels.closeAll();
+                        win.launch(win.sel);
                         break;
                     default:
                         return;
@@ -182,37 +252,24 @@ PanelWindow {
                     event.accepted = true;
                 }
             }
-
-            Label {
-                id: count
-                anchors.right: parent.right
-                anchors.rightMargin: 16
-                anchors.verticalCenter: parent.verticalCenter
-                text: win.results.length
-                font.pixelSize: Theme.fontSmall
-                color: Theme.textFaint
-            }
         }
 
         Rectangle {
-            id: divider
-            anchors.top: searchRow.bottom
             width: parent.width
             height: 1
             color: Theme.border
         }
 
         Item {
-            id: listArea
-
-            anchors.top: divider.bottom
             width: parent.width
-            height: win.results.length === 0 ? 48 : Math.min(win.results.length, win.maxRows) * win.rowHeight + 12
+            height: Math.max(1, Math.min(win.results.length, win.maxRows)) * Theme.rowHeight
 
             Label {
-                anchors.centerIn: parent
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
                 visible: win.results.length === 0
-                text: "Nothing found"
+                text: win.mode === "=" ? "Type a calculation" : "Nothing found"
                 color: Theme.textFaint
             }
 
@@ -220,62 +277,20 @@ PanelWindow {
                 id: list
 
                 anchors.fill: parent
-                anchors.margins: 6
                 model: win.results
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                highlightMoveDuration: 0
 
-                delegate: Rectangle {
-                    id: row
-
+                delegate: ListRow {
                     required property var modelData
                     required property int index
-                    readonly property bool current: ListView.isCurrentItem
 
                     width: list.width
-                    height: win.rowHeight
-                    radius: Theme.radiusSm
-                    color: current ? Theme.surface2 : "transparent"
-
-                    IconImage {
-                        id: appIcon
-                        anchors.left: parent.left
-                        anchors.leftMargin: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitSize: 24
-                        source: Quickshell.iconPath(row.modelData.icon, "application-x-executable")
-                    }
-
-                    Label {
-                        id: appName
-                        anchors.left: appIcon.right
-                        anchors.leftMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, row.width * 0.5)
-                        text: row.modelData.name
-                        color: row.current ? Theme.text : Theme.textMuted
-                    }
-
-                    Label {
-                        anchors.left: appName.right
-                        anchors.leftMargin: 10
-                        anchors.right: parent.right
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: row.modelData.genericName ?? ""
-                        font.pixelSize: Theme.fontSmall
-                        color: Theme.textFaint
-                        visible: row.current
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: list.currentIndex = row.index
-                        onClicked: win.launch(row.index)
-                    }
+                    title: modelData.title
+                    hint: modelData.hint
+                    current: index === win.sel
+                    onPointed: win.sel = index
+                    onClicked: win.launch(index)
                 }
             }
         }

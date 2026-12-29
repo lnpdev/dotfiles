@@ -14,6 +14,19 @@ Singleton {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
 
+    readonly property var sinks: Array.from(Pipewire.nodes.values).filter(n => n.isSink && !n.isStream)
+
+    // Volume keys go through pactl, this shows the OSD even when nothing changed
+    signal osdRequested
+
+    function sinkName(node) {
+        return node.description || node.nickname || node.name;
+    }
+
+    function setSink(node) {
+        Pipewire.preferredDefaultAudioSink = node;
+    }
+
     function setVolume(v) {
         if (!sink?.audio)
             return;
