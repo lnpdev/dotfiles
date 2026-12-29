@@ -1,4 +1,3 @@
-
 typeset -U path PATH
 path=(
   "$HOME/.local/bin"
@@ -87,30 +86,9 @@ alias ls='ls -a --color=auto'
 alias e='nvim'
 alias tm='tmux'
 alias ff="fastfetch -c examples/10.jsonc"
+alias g="git"
 
-git_prompt_info() {
-  local branch dirty
-
-  (( $+commands[git] )) || return
-
-  branch=$(command git symbolic-ref --quiet --short HEAD 2>/dev/null) ||
-    branch=$(command git rev-parse --short HEAD 2>/dev/null) ||
-    return
-
-  dirty=""
-
-  if ! command git diff --no-ext-diff --quiet --ignore-submodules -- 2>/dev/null ||
-     ! command git diff --no-ext-diff --cached --quiet --ignore-submodules -- 2>/dev/null; then
-    dirty="%F{red}⚡"
-  fi
-
-  branch=${branch//\%/%%}
-
-  print -r -- "%F{blue}(${branch})%f${dirty} "
-}
-
-PROMPT="%(?:%{$fg_bold[green]%}%1{➜%} :%{$fg_bold[red]%}%1{➜%} ) %{$fg[cyan]%}%c%{$reset_color%}"
-PROMPT+=' $(git_prompt_info)'
+eval "$(starship init zsh)"
 
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=244'
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
@@ -129,3 +107,8 @@ fi
 export PATH="$PATH:/home/lucas/.lmstudio/bin"
 # End of LM Studio CLI section
 
+
+
+
+. "$HOME/.config/laravel-cli/env.sh"
+export PATH="$HOME/.blood/bin:$PATH"
