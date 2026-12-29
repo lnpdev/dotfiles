@@ -39,8 +39,9 @@ return {
 
             dashboard.section.buttons.val = {
                 dashboard.button("f", "  Find Files", ":lua Snacks.picker.files({ cwd = vim.fn.getcwd() })<CR>"),
-                dashboard.button("e", "  Explorer", ":lua Snacks.explorer({ cwd = vim.fn.getcwd() })<CR>"),
-                dashboard.button("c", "  Config", ":lua vim.cmd('cd ' .. vim.fn.fnameescape(vim.fn.stdpath('config'))); Snacks.explorer({ cwd = vim.fn.getcwd() })<CR>"),
+                dashboard.button("e", "  Explorer", ":Files<CR>"),
+                dashboard.button("p", "  Projects", ":lua require('workspace').open()<CR>"),
+                dashboard.button("c", "  Config", ":lua require('config.files').open(vim.fn.stdpath('config'))<CR>"),
                 dashboard.button("q", "  Quit", ":qa<CR>"),
             }
 

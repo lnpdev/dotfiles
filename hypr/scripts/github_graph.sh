@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Remplace 'ton_pseudo' par ton vrai nom d'utilisateur GitHub
-USERNAME="lnpdev"
+USERNAME="DankDown10256"
 OUTPUT_PATH="$HOME/.config/hypr/github_contributions.png"
 
 # Télécharge le graphe en mode sombre (mieux pour hyprlock)

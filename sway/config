@@ -44,6 +44,14 @@ client.focused_inactive $border $mantle    $text   $border   $border
 client.unfocused        $border $mantle    $muted  $border   $border
 client.urgent           $clay   $clay      $base   $clay     $clay
 
+### Blur (swayfx only)
+
+blur enable
+blur_passes 3
+blur_radius 5
+blur_noise 0.02
+blur_saturation 1.1
+
 ### Output
 
 output * bg ~/penger_field_work.png fill

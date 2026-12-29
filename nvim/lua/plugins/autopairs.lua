@@ -7,4 +7,10 @@ return {
             disable_filetype = {},
         },
     },
+    {
+        -- Closes and renames HTML / JSX tags
+        "windwp/nvim-ts-autotag",
+        event = { "BufReadPre", "BufNewFile" },
+        opts = {},
+    },
 }

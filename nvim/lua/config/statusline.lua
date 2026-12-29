@@ -1,27 +1,50 @@
 local M = {}
 
-function M.git_branch()
-    local branch = vim.fn.system("git branch --show-current 2>/dev/null")
-    if vim.v.shell_error ~= 0 then
+local function escape(text)
+    return (text:gsub("%%", "%%%%"))
+end
+
+-- Branch comes from gitsigns. Calling git here would spawn a process per redraw.
+local function git_branch(buf)
+    local branch = vim.b[buf].gitsigns_head
+
+    if not branch or branch == "" then
         return ""
     end
 
-    branch = vim.trim(branch)
+    return "  " .. escape(branch)
+end
 
-    if branch == "" then
-        return ""
+local function diagnostics(buf)
+    local count = vim.diagnostic.count(buf)
+    local severity = vim.diagnostic.severity
+    local parts = {}
+
+    if count[severity.ERROR] then
+        table.insert(parts, "%#DiagnosticError#E" .. count[severity.ERROR] .. "%*")
     end
 
-    return "  " .. branch .. "  "
+    if count[severity.WARN] then
+        table.insert(parts, "%#DiagnosticWarn#W" .. count[severity.WARN] .. "%*")
+    end
+
+    return table.concat(parts, " ")
 end
 
 function M.render()
+    local win = vim.g.statusline_winid or vim.api.nvim_get_current_win()
+    local buf = vim.api.nvim_win_get_buf(win)
+    local main = vim.fn.fnamemodify(vim.fn.getcwd(), ":~")
+    -- The browser already shows its path in the winbar
+    local file = vim.bo[buf].filetype == "oil" and "" or "  %t %m"
+
     return table.concat({
-        " %t",
-        " %m",
-        "%{v:lua.require('config.statusline').git_branch()}",
+        " " .. escape(main),
+        file,
+        git_branch(buf),
         "%=",
-        " %y",
+        diagnostics(buf),
+        "  %y",
         " %l:%c ",
     })
 end
